@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartRoute AI – Ride Optimization</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800;900&family=Syne:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+
+<!-- ───── Ambient background blobs ───── -->
+<div class="bg-layer" aria-hidden="true">
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+  <div class="grid-overlay"></div>
+</div>
+
+<!-- ───── NAVBAR ───── -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <div class="nav-brand">
+      <span class="brand-icon"><i class="fa-solid fa-route"></i></span>
+      <span class="brand-text">SmartRoute<span class="accent">AI</span></span>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#optimizer">Optimizer</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#viva">AI Concepts</a></li>
+    </ul>
+    <div class="nav-badge"><i class="fa-solid fa-microchip"></i> A* Powered</div>
+  </div>
+</nav>
+
+<!-- ───── HERO ───── -->
+<section class="hero" id="hero">
+  <div class="hero-content fade-up">
+    <div class="hero-pill"><i class="fa-solid fa-bolt"></i> Multi-Objective Optimization</div>
+    <h1 class="hero-title">
+      Find Your<br/>
+      <span class="gradient-text">Perfect Ride.</span>
+    </h1>
+    <p class="hero-sub">
+      A* Search + Weighted Heuristics minimize cancellation risk, travel time &amp; cost simultaneously — across Uber, Ola &amp; Rapido.
+    </p>
+    <a href="#optimizer" class="cta-btn">
+      <span>Start Optimizing</span>
+      <i class="fa-solid fa-arrow-right"></i>
+    </a>
+  </div>
+  <div class="hero-visual fade-up-delay">
+    <div class="pulse-ring r1"></div>
+    <div class="pulse-ring r2"></div>
+    <div class="pulse-ring r3"></div>
+    <div class="hero-icon-wrap"><i class="fa-solid fa-car-side"></i></div>
+  </div>
+</section>
+
+<!-- ───── STATS BAR ───── -->
+<div class="stats-bar">
+  <div class="stat-item"><span class="stat-num">10+</span><span class="stat-label">Locations</span></div>
+  <div class="stat-sep"></div>
+  <div class="stat-item"><span class="stat-num">3</span><span class="stat-label">Platforms</span></div>
+  <div class="stat-sep"></div>
+  <div class="stat-item"><span class="stat-num">5</span><span class="stat-label">Objectives</span></div>
+  <div class="stat-sep"></div>
+  <div class="stat-item"><span class="stat-num">A*</span><span class="stat-label">Algorithm</span></div>
+</div>
+
+<!-- ───── OPTIMIZER SECTION ───── -->
+<section class="section" id="optimizer">
+  <div class="section-header fade-up">
+    <div class="section-tag">AI Engine</div>
+    <h2>Ride Optimizer</h2>
+    <p>Configure your journey and let A* find the optimal path.</p>
+  </div>
+
+  <div class="optimizer-grid">
+
+    <!-- Platform cards -->
+    <div class="card platform-card-wrap fade-up">
+      <div class="card-title"><i class="fa-solid fa-layer-group"></i> Choose Platform</div>
+      <div class="platform-cards" id="platformCards">
+        <div class="platform-tile active" data-platform="Uber">
+          <i class="fa-solid fa-car"></i>
+          <span class="pt-name">Uber</span>
+          <span class="pt-tag">Premium · Reliable</span>
+        </div>
+        <div class="platform-tile" data-platform="Ola">
+          <i class="fa-solid fa-taxi"></i>
+          <span class="pt-name">Ola</span>
+          <span class="pt-tag">Balanced · Popular</span>
+        </div>
+        <div class="platform-tile" data-platform="Rapido">
+          <i class="fa-solid fa-motorcycle"></i>
+          <span class="pt-name">Rapido</span>
+          <span class="pt-tag">Budget · Fast</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Route form -->
+    <div class="card form-card fade-up">
+      <div class="card-title"><i class="fa-solid fa-map-location-dot"></i> Route Details</div>
+      <form id="routeForm" autocomplete="off">
+        <input type="hidden" id="selectedPlatform" value="Uber" />
+
+        <div class="form-row">
+          <div class="form-group">
+            <label><i class="fa-solid fa-location-dot"></i> Pickup</label>
+            <select id="pickup" required>
+              <option value="">Select location…</option>
+              {% for loc in locations %}
+              <option value="{{ loc }}">{{ loc }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="swap-btn" id="swapBtn" title="Swap"><i class="fa-solid fa-arrows-rotate"></i></div>
+          <div class="form-group">
+            <label><i class="fa-solid fa-flag-checkered"></i> Destination</label>
+            <select id="destination" required>
+              <option value="">Select location…</option>
+              {% for loc in locations %}
+              <option value="{{ loc }}">{{ loc }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row three-col">
+          <div class="form-group">
+            <label><i class="fa-solid fa-cloud-sun"></i> Weather</label>
+            <select id="weather">
+              {% for w in weathers %}
+              <option value="{{ w }}">{{ w }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label><i class="fa-solid fa-traffic-light"></i> Traffic</label>
+            <select id="traffic">
+              {% for t in traffics %}
+              <option value="{{ t }}">{{ t }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label><i class="fa-solid fa-clock"></i> Ride Time</label>
+            <select id="rideTime">
+              {% for rt in times %}
+              <option value="{{ rt }}">{{ rt }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <div id="formError" class="form-error hidden"><i class="fa-solid fa-circle-exclamation"></i> <span id="formErrorMsg"></span></div>
+
+        <button type="submit" class="submit-btn" id="submitBtn">
+          <span id="btnText"><i class="fa-solid fa-wand-magic-sparkles"></i> Optimize Route</span>
+          <span id="btnLoader" class="hidden"><span class="spinner"></span> Computing…</span>
+        </button>
+      </form>
+    </div>
+
+  </div><!-- /optimizer-grid -->
+</section>
+
+<!-- ───── RESULTS SECTION ───── -->
+<section class="section hidden" id="resultsSection">
+  <div class="section-header fade-up">
+    <div class="section-tag success-tag"><i class="fa-solid fa-check"></i> Route Found</div>
+    <h2>Optimization Result</h2>
+  </div>
+
+  <!-- Summary cards row -->
+  <div class="results-summary-row">
+    <div class="res-card" id="resTime">
+      <i class="fa-solid fa-stopwatch"></i>
+      <span class="res-val" id="resTimeVal">—</span>
+      <span class="res-lbl">Est. Time (min)</span>
+    </div>
+    <div class="res-card" id="resCost">
+      <i class="fa-solid fa-indian-rupee-sign"></i>
+      <span class="res-val" id="resCostVal">—</span>
+      <span class="res-lbl">Est. Cost (₹)</span>
+    </div>
+    <div class="res-card" id="resDist">
+      <i class="fa-solid fa-road"></i>
+      <span class="res-val" id="resDistVal">—</span>
+      <span class="res-lbl">Distance (km)</span>
+    </div>
+    <div class="res-card risk-card" id="resRisk">
+      <i class="fa-solid fa-shield-halved"></i>
+      <span class="res-val" id="resRiskVal">—</span>
+      <span class="res-lbl">Cancel Risk %</span>
+    </div>
+  </div>
+
+  <!-- Best route panel + map -->
+  <div class="route-panel-grid">
+
+    <div class="card best-route-card fade-up">
+      <div class="card-title"><i class="fa-solid fa-star"></i> Best Route Found</div>
+      <div id="routeChips" class="route-chips"></div>
+      <div class="risk-badge-wrap">
+        Risk Level: <span id="riskBadge" class="risk-badge">—</span>
+      </div>
+      <div class="risk-meter-wrap">
+        <div class="risk-meter-track">
+          <div id="riskMeterBar" class="risk-meter-bar"></div>
+        </div>
+        <div class="risk-meter-labels"><span>Low</span><span>Medium</span><span>High</span></div>
+      </div>
+      <div class="recommendation-box" id="recommendationBox"></div>
+    </div>
+
+    <!-- Route map visualization -->
+    <div class="card map-card fade-up">
+      <div class="card-title"><i class="fa-solid fa-map"></i> Route Visualization</div>
+      <canvas id="routeCanvas" width="440" height="280"></canvas>
+    </div>
+
+  </div><!-- /route-panel-grid -->
+
+  <!-- Chart card -->
+  <div class="card chart-card fade-up">
+    <div class="card-title"><i class="fa-solid fa-chart-bar"></i> Route Metrics Comparison</div>
+    <div class="chart-wrap">
+      <canvas id="metricsChart"></canvas>
+    </div>
+  </div>
+
+  <!-- Edge detail table -->
+  <div class="card edge-card fade-up">
+    <div class="card-title"><i class="fa-solid fa-table-list"></i> Segment Breakdown</div>
+    <div class="table-wrap">
+      <table id="edgeTable">
+        <thead>
+          <tr><th>Segment</th><th>Distance (km)</th><th>Time (min)</th><th>Cost (₹)</th><th>Cancel Risk</th></tr>
+        </thead>
+        <tbody id="edgeTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+</section>
+
+<!-- ───── HOW IT WORKS ───── -->
+<section class="section" id="how-it-works">
+  <div class="section-header fade-up">
+    <div class="section-tag">Algorithm</div>
+    <h2>How A* Works Here</h2>
+  </div>
+  <div class="how-grid">
+    <div class="how-step fade-up">
+      <div class="how-num">01</div>
+      <h3>Graph Modeling</h3>
+      <p>10 city locations form graph nodes. Each edge stores distance, travel time, traffic factor, surge factor and cancellation risk — all adjusted by platform, weather and time.</p>
+    </div>
+    <div class="how-step fade-up">
+      <div class="how-num">02</div>
+      <h3>Multi-Objective Cost</h3>
+      <p>Edge cost = Σ weight × metric. Five objectives are blended: distance (15%), time (35%), traffic (15%), cost (25%), risk (10%).</p>
+    </div>
+    <div class="how-step fade-up">
+      <div class="how-num">03</div>
+      <h3>Heuristic h(n)</h3>
+      <p>Scaled Euclidean distance on the display grid. Admissible — never overestimates — guaranteeing A* finds the globally optimal path.</p>
+    </div>
+    <div class="how-step fade-up">
+      <div class="how-num">04</div>
+      <h3>f(n) = g(n) + h(n)</h3>
+      <p>A* expands nodes by lowest f-score. g(n) is accumulated actual cost; h(n) guides search toward the goal. Result: optimal route every time.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ───── FOOTER ───── -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">SmartRoute<span class="accent">AI</span></div>
+    <p>Multi-Objective Ride Optimization · A* Search + Weighted Heuristics</p>
+    <p class="footer-sub">Built as an AI Mini Project · College Demo Edition</p>
+  </div>
+</footer>
+
+<!-- Chart.js CDN -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
